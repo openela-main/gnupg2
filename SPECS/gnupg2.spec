@@ -3,12 +3,14 @@
 Summary: Utility for secure communication and data storage
 Name:    gnupg2
 Version: 2.4.5
-Release: 4%{?dist}
+Release: 5%{?dist}
 
 License: CC0-1.0 AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND (BSD-3-Clause OR LGPL-3.0-or-later OR GPL-2.0-or-later) AND CC-BY-4.0 AND MIT
 Source0: https://gnupg.org/ftp/gcrypt/%{?pre:alpha/}gnupg/gnupg-%{version}%{?pre}.tar.bz2
 Source1: https://gnupg.org/ftp/gcrypt/%{?pre:alpha/}gnupg/gnupg-%{version}%{?pre}.tar.bz2.sig
 Source2: https://gnupg.org/signature_key.asc
+Source3: gnupg2.sh
+Source4: gnupg2.csh
 # needed for compatibility with system FIPS mode
 Patch3:  gnupg-2.1.10-secmem.patch
 # non-upstreamable patch adding file-is-digest option needed for Copr
@@ -87,6 +89,10 @@ Obsoletes: gnupg < 1.4.24
 
 Provides: dirmngr = %{version}-%{release}
 Obsoletes: dirmngr < 1.2.0-1
+
+# Backward compatibility with sources verification in Fedora 43+
+# https://fedoraproject.org/wiki/Changes/Fix_limitations_in_gpgverify
+Provides: gpgverify = 0.%{version}-%{release}
 
 %{!?_pkgdocdir: %global _pkgdocdir %{_docdir}/%{name}-%{version}}
 
@@ -167,8 +173,7 @@ mkdir -p $HOME/.gnupg
 mkdir -p %{buildroot}%{_sysconfdir}/gnupg
 touch %{buildroot}%{_sysconfdir}/gnupg/gpgconf.conf
 mkdir -p %{buildroot}%{_sysconfdir}/profile.d
-echo "export GPG_TTY=\$(tty)" > %{buildroot}%{_sysconfdir}/profile.d/gnupg2.sh
-echo "setenv GPG_TTY \`tty\`" > %{buildroot}%{_sysconfdir}/profile.d/gnupg2.csh
+install -p %{SOURCE3} %{SOURCE4} %{buildroot}%{_sysconfdir}/profile.d
 
 # more docs
 install -m644 -p AUTHORS NEWS THANKS TODO \
@@ -241,6 +246,10 @@ make -k check
 
 
 %changelog
+* Mon Jun 22 2026 Jakub Jelen <jjelen@redhat.com> - 2.4.5-5
+- Make profile scripts more robust (RHEL-166369)
+- Add compatibility provides for new Fedora source verification (RHEL-142310)
+
 * Fri Feb 06 2026 Jakub Jelen <jjelen@redhat.com> - 2.4.5-4
 - Fix CVE-2026-24882 (tpm2daemon buffer overflow)
 
