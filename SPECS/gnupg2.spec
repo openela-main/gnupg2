@@ -7,7 +7,7 @@
 Summary: Utility for secure communication and data storage
 Name:    gnupg2
 Version: 2.3.3
-Release: 5%{?dist}
+Release: 6%{?dist}
 
 License: GPLv3+
 Source0: https://gnupg.org/ftp/gcrypt/%{?pre:alpha/}gnupg/gnupg-%{version}%{?pre}.tar.bz2
@@ -39,10 +39,21 @@ Patch34: gnupg-2.3.3-aead-packet.patch
 Patch35: gnupg-2.3.3-ssh-fips.patch
 # https://github.com/gpg/gnupg/commit/115d138ba599328005c5321c0ef9f00355838ca9
 Patch36: gnupg-2.3.3-memcpy.patch
+# https://github.com/gpg/gnupg/commit/268e435f921a
+# https://github.com/gpg/gnupg/commit/7a2692fe5e58
+Patch37: gnupg-2.3.3-gpgtar.patch
+# https://github.com/gpg/gnupg/commit/48978ccb4e20866472ef18436a32744350a65158
+# https://github.com/gpg/gnupg/commit/3a18378a92af63f5bccbe78efa546acb04e8a0f8 (partial)
+# https://github.com/gpg/gnupg/commit/d30e345692440b9c6677118c1d20b9d17d80f873 (partial)
+# https://github.com/gpg/gnupg/commit/d3d7713c1799754160260cb350309dd183b397f5
+# https://github.com/gpg/gnupg/commit/483f2ba02e70968e6c9f57afa0fc88f7566a76c4
+# https://github.com/gpg/gnupg/commit/c1b965cd92206ba75d6bcc9a1e95b6e500433949
+Patch38: gnupg-2.3.3-verification-dos.patch
 
 URL:     https://www.gnupg.org/
 
 #BuildRequires: automake libtool texinfo transfig
+BuildRequires: texinfo
 BuildRequires: gcc
 BuildRequires: bzip2-devel
 BuildRequires: curl-devel
@@ -126,6 +137,8 @@ to the base GnuPG package
 %patch34 -p1 -b .aead
 %patch35 -p1 -b .ssh-fips
 %patch36 -p1 -b .memcpy
+%patch37 -p1 -b .gpgtar
+%patch38 -p1 -b .verification-dos
 
 # pcsc-lite library major: 0 in 1.2.0, 1 in 1.2.9+ (dlopen()'d in pcsc-wrapper)
 # Note: this is just the name of the default shared lib to load in scdaemon,
@@ -239,6 +252,10 @@ make -k check
 
 
 %changelog
+* Wed Nov 25 2026 Jakub Jelen <jjelen@redhat.com> - 2.3.3-6
+- Fix CVE-2025-30258 Post-import signature verification (RHEL-306389)
+- Fix CVE-2026-105712 Arbitrary file overwrite via symlink traversal in gpgtar (RHEL-276533)
+
 * Tue Jan 13 2026 Jakub Jelen <jjelen@redhat.com> - 2.3.3-5
 - Fix CVE-2025-68973 (gpg.fail/memcpy)
 
